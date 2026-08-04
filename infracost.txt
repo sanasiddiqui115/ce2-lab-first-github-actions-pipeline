@@ -1,0 +1,97 @@
+Step 1: Create an Infracost Account
+Go to https://www.infracost.io
+Sign up using your GitHub account.
+Create an organization (or use the default one).
+Step 2: Generate a CLI v2 Token
+
+From the Infracost dashboard:
+
+Open Settings.
+Navigate to API Keys (or Service Accounts, depending on your account).
+Generate a CLI v2 Authentication Token.
+Copy the token.
+Step 3: Add the Token to GitHub
+
+Open your GitHub repository.
+
+Navigate to:
+
+Settings
+→ Secrets and variables
+→ Actions
+→ New repository secret
+
+Create the following secret:
+
+Name: INFRACOST_CLI_AUTHENTICATION_TOKEN
+Value: <your CLI v2 token>
+Step 4: Create the GitHub Actions Workflow
+
+Create:
+
+.github/workflows/infracost.yml
+Step 5: Add the Workflow
+name: Infracost
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  infracost:
+    runs-on: ubuntu-latest
+
+    env:
+      INFRACOST_CLI_AUTHENTICATION_TOKEN: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Infracost
+        uses: infracost/actions/setup@v3
+
+      - name: Generate Cost Estimate
+        run: |
+          infracost scan .
+Step 6: Commit and Push
+git add .
+git commit -m "Add Infracost workflow"
+git push
+Step 7: Create a Pull Request
+git checkout -b feature/test-cost
+
+git commit --allow-empty -m "Test Infracost"
+
+git push -u origin feature/test-cost
+
+gh pr create \
+  --title "Test Infracost" \
+  --body "Testing infrastructure cost estimation."
+Step 8: Verify the Workflow
+
+Open:
+
+GitHub Repository
+→ Actions
+
+Verify that the Infracost workflow runs successfully.
+
+Step 9: Review the Cost Estimate
+
+Open the pull request.
+
+You should see an automated cost estimate showing:
+
+Current monthly cost
+New monthly cost
+Monthly cost difference
+Resources contributing to the change
+Notes
+
+The latest Infracost documentation now recommends using the infracost ci setup command to generate the workflow automatically, rather than maintaining a manually written workflow from older examples. It also uses the INFRACOST_CLI_AUTHENTICATION_TOKEN environment variable for CI authentication instead of the older INFRACOST_API_KEY used in legacy setups.
